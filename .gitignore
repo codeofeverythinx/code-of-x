@@ -1,0 +1,14 @@
+__pycache__/
+cikti/*
+!cikti/.gitkeep
+*.wav
+*.mp3
+*.mp4
+*.jpg
+*.png
+*.glb
+*.gltf
+*.npz
+*.npy
+modeller/
+mocap/
