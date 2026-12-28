@@ -714,9 +714,6 @@ def frame(T, w=W, h=H, ss=SS):
     SS = ss
     img = back(T, w, h, ss) if T > MELT else scene(T, w, h, ss)
     img = img + 0.10 * gaussian_filter(img, (4 * w / W, 4 * w / W, 0))
-    y = (np.arange(h) * W / w)[:, None, None]       # a calmer strip under the data row
-    q = np.clip((y - 1390) / 170, 0, 1)
-    img = img * (1 - 0.60 * q * q * (3 - 2 * q))
     out = (np.clip(1.12 * (1 - np.exp(-1.75 * img)), 0, 1) * 255).astype(np.uint8)
     return label(out, T) if LABEL and w == W else out
 
@@ -727,10 +724,6 @@ def tall(T):                            # height of the stone that is being hit
     if m < 0.01:
         return f"{m * 1000:.0f}", "mm"
     return (f"{m * 100:.0f}", "cm") if m < 1 else (f"{m:.1f}" if m < 100 else f"{m:.0f}", "m")
-
-
-def height(T):                          # the same, for the data row
-    return "height " + "\u00a0".join(tall(T))
 
 
 def label(out, T):                      # and large, at the top
@@ -746,20 +739,14 @@ def label(out, T):                      # and large, at the top
     return np.asarray(img)
 
 
-def airborne(T):
-    if T > MELT:
-        return int(N * np.clip(np.sin(PI * np.clip((T - MELT) / (END - MELT), 0, 1)) * 1.6, 0, 1))
-    return len(flying(T)[0])
-
-
-def domino(u, v, w, t):                 # the engine only writes the data row; frame() draws
+def domino(u, v, w, t):                 # the engine only writes the channel name; frame() draws
     return u, v, w, u
 
 
 def main():
     render(__file__, N, "domino_music.wav", "domino_beats.json", "domino.mp4",
            [(domino, 0.0, 0.001, "flow")], seed=7, halo=0.0, sizes=True, mono=True,
-           clean_morph=True, sharp=True, final_note=height, hud_color="blue_white", fps=60, fullscreen=True)
+           clean_morph=True, sharp=True, hud="handle", hud_color="blue_white", fps=60, fullscreen=True)
 
 
 if __name__ == "__main__":

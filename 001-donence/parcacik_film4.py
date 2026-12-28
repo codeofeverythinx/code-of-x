@@ -211,6 +211,22 @@ def kanal_ciz(d, kanal, renk, etiket, deger):
     d.text((x + d.textlength(on, font=F_KOD), y), ad, font=F_KOD, fill=deger, anchor="lm")
 
 
+F_KANAL = ImageFont.truetype("consola.ttf", 32)         # tek başına duran kanal adı
+
+
+def kanal_orta(ust, kanal, renk, etiket, deger, y):
+    """hud="handle": veri satırı yok; kanal adı tek başına, karenin tam ortasında, hep aynı yerde."""
+    img = Image.fromarray(ust)
+    d = ImageDraw.Draw(img)
+    if KANAL_RENK.get(renk):
+        etiket, deger = KANAL_RENK[renk]
+    x = W / 2 - d.textlength(kanal, font=F_KANAL) / 2
+    on, ad = (kanal[0], kanal[1:]) if kanal.startswith("@") else ("", kanal)
+    for yazi, x, c in ((on, x, etiket), (ad, x + d.textlength(on, font=F_KANAL), deger)):
+        d.text((x, y), yazi, font=F_KANAL, fill=c, anchor="lm", stroke_width=5, stroke_fill=(0, 0, 0))
+    return np.asarray(img)
+
+
 class Film:
     def __init__(self, kaynak, n, muzik, vurus_json, ad, cizelge, seed=7, silkele=False,
                  hale=0.09, boyutlar=False, tek_renk=False, net_gecis=False, keskin=False,
@@ -244,6 +260,7 @@ class Film:
         self.isik_fn = isik if callable(isik) else None
         self.isik = ISIK if isik is None or callable(isik) else np.asarray(isik, float) / np.linalg.norm(isik)
         self.havada, self.morf, self.son_bolum = 0, 0.0, False
+        self.yalniz_kanal = 0                   # render(hud="handle"): yalnız ortada kanal adı (y değeri)
         self.silk_k = 1.0                       # fn.shake: şekle özel silkelenme gücü
         self.nabiz_k = 1.0                      # fn.pulse: şekle özel vuruş nabzı gücü
         # net_gecis: uçuşta karart, haleyi geçişte geri çek, rastgele saçılma yerine akıntı
@@ -346,6 +363,8 @@ class Film:
 
     def veri_ciz(self, ust, f, t, itis):
         """Görsel alanın en altı: canlı veri tek sırada, dosya adıyla aynı boyutta."""
+        if self.yalniz_kanal:
+            return kanal_orta(ust, self.kanal, self.kanal_renk, *VERI_RENK[self.veri_renk][:2], self.yalniz_kanal)
         img = Image.fromarray(ust)
         d = ImageDraw.Draw(img)
         etiket, deger, dolu_r, simdi_r, bos_r, bos_cubuk = VERI_RENK[self.veri_renk]
@@ -669,7 +688,7 @@ def render(source, n, music, beats, out, timeline, seed=7, shake=False, halo=0.0
            sizes=False, mono=False, clean_morph=False, sharp=False, final_note=None,
            hud_color="mavi", fps=30, camera=None, handle=KANAL, handle_color="blue",
            backface=None, light=None, near=0.25, tint=None, glow=1.0,
-           fullscreen=False):
+           fullscreen=False, hud="full", handle_y=1540):
     """İngilizce giriş: videoda görünen kod İngilizce olsun diye aynı filmin İngilizce adları."""
     tur = {"flow": "akis", "dive": "dal", "pull": "geri", "slam": "carp"}
     cizelge = [(fn, t0, sure, tur.get(g, g)) for fn, t0, sure, g in timeline]
@@ -678,6 +697,7 @@ def render(source, n, music, beats, out, timeline, seed=7, shake=False, halo=0.0
                 veri=True, son_not=final_note, veri_renk=hud_color, fps=fps, kamera_fn=camera,
                 kanal=handle, kanal_renk=handle_color, arka=backface, isik=light, yakin=near,
                 ton=tint, tam_ekran=fullscreen)
+    film.yalniz_kanal = handle_y if hud == "handle" else 0
     film.isima = glow                   # parlama/ışıma çarpanı (1: eski davranış)
     film.uret()
     return film
