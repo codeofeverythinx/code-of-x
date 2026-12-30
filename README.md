@@ -19,6 +19,7 @@ Take what you like. Each folder is one video and stands on its own: download it 
 | [010](010-v8) | [V8](010-v8) | A V8 engine: every part follows from one number, the angle of the crankshaft. | yes |
 | [011](011-doomsday) | [Doomsday](011-doomsday) | Two Earths meet. | yes |
 | [012](012-domino) | [Domino](012-domino) | 29 dominoes, each 1.5 times taller than the last: from 5 mm to a 426 m tower. | yes |
+| [013](013-new-year) | [New Year](013-new-year) | Earth runs its lap around the Sun, 2026 falls onto the orbit day by day, and rises as 2027. | yes |
 
 "No" means the video also needs files that are not ours to share (a song, a photo, a 3D scan).
 The folder's README says which ones.
