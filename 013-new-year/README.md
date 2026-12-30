@@ -1,6 +1,6 @@
 # New Year
 
-Earth runs its lap around the Sun, 2026 falls onto the orbit day by day, and rises as 2027.
+Earth closes its lap; in the last five seconds we fall from space into a city square at midnight.
 
 ## Run it
 
